@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Study Hub</title>
+  <script>
+    /* Set the theme before the first paint so dark mode never flashes white. */
+    (function () {
+      var saved;
+      try { saved = localStorage.getItem('studyhub.theme'); } catch (e) {}
+      var dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = saved || (dark ? 'dark' : 'light');
+    })();
+  </script>
+  <!-- Web fonts are optional: offline, the page falls back to system fonts. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Source+Sans+3:wght@400;600&family=Source+Serif+4:wght@400;600&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="sidebar">
+    <a class="brand" href="#/lessons">Study Hub</a>
+    <nav aria-label="Main">
+      <a href="#/lessons" data-nav="lessons">Lessons</a>
+      <a href="#/documents" data-nav="documents">Documents</a>
+    </nav>
+    <button type="button" id="theme-toggle" class="btn quiet">Dark mode</button>
+  </header>
+
+  <main id="main" tabindex="-1">
+
+    <!-- View 1: subject and lesson hub -->
+    <section id="view-lessons">
+      <div class="page-head">
+        <h1>Lessons</h1>
+        <div class="progress">
+          <p id="progress-text"></p>
+          <div class="progress-track" aria-hidden="true"><div id="progress-fill"></div></div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <input type="search" id="lesson-search" placeholder="Search lessons and concepts" aria-label="Search lessons">
+        <div id="subject-filters" class="chips" role="group" aria-label="Filter by subject"></div>
+      </div>
+      <div id="lesson-grid" class="lesson-grid"></div>
+      <p id="lesson-empty" class="empty" hidden>No lessons match. Try another word or choose “All subjects”.</p>
+    </section>
+
+    <!-- View 2: reader and notes -->
+    <section id="view-reader" hidden>
+      <a class="back" href="#/lessons">Back to lessons</a>
+      <div class="reader">
+        <article id="reader-article"></article>
+        <aside class="notes-panel">
+          <label for="notes">Quick notes</label>
+          <textarea id="notes" rows="14" placeholder="Write it in your own words…"></textarea>
+          <p id="notes-status" class="hint" aria-live="polite"></p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- View 3: documents library -->
+    <section id="view-documents" hidden>
+      <div class="page-head">
+        <h1>Documents</h1>
+        <button type="button" id="add-doc" class="btn primary">Add document</button>
+      </div>
+      <div class="toolbar">
+        <input type="search" id="doc-search" placeholder="Search documents" aria-label="Search documents">
+        <select id="doc-subject-filter" aria-label="Filter by subject"></select>
+        <select id="doc-type-filter" aria-label="Filter by file type"></select>
+      </div>
+      <ul id="doc-list" class="doc-list"></ul>
+      <p id="doc-empty" class="empty" hidden>No documents match. Clear the filters, or add a document.</p>
+    </section>
+  </main>
+
+  <!-- Add document dialog -->
+  <dialog id="add-dialog" aria-labelledby="add-title">
+    <form id="add-form" novalidate>
+      <h2 id="add-title">Add document</h2>
+      <label>Title <input id="f-title" required maxlength="120"></label>
+      <label>Subject <input id="f-subject" required maxlength="40" list="subject-options"></label>
+      <datalist id="subject-options"></datalist>
+      <label>File type <select id="f-type"></select></label>
+      <label>Description <textarea id="f-desc" rows="2" maxlength="300"></textarea></label>
+      <label>Upload a file <input type="file" id="f-file"></label>
+      <p class="hint">Or link to it instead:</p>
+      <label>Link <input id="f-url" placeholder="https://… or files/my-notes.pdf"></label>
+      <p id="form-error" class="error" role="alert" hidden></p>
+      <div class="actions">
+        <button type="button" class="btn quiet" data-close>Cancel</button>
+        <button type="submit" class="btn primary">Save document</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Preview dialog -->
+  <dialog id="preview-dialog" aria-labelledby="preview-title">
+    <div class="preview-head">
+      <h2 id="preview-title"></h2>
+      <a id="preview-open" class="btn" target="_blank" rel="noopener">Open in new tab</a>
+      <button type="button" class="btn quiet" data-close>Close</button>
+    </div>
+    <div id="preview-body"></div>
+  </dialog>
+
+  <!-- Order matters: data and helpers first, app last. Plain scripts so file:// works. -->
+  <script src="js/data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/lessons.js"></script>
+  <script src="js/documents.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
